@@ -119,7 +119,9 @@ def build_run_command(
         "--headless",
         "--steps", str(steps),
         "--signal-strategy", cfg["signal_strategy"],
-        "--routing-strategy", cfg["routing_strategy"]
+        "--routing-strategy", cfg["routing_strategy"],
+        "--vsl-min-speed", "3.0",
+        "--max-depart-delay", "1"
     ]
     
     # Subsystem toggle flags using argparse.BooleanOptionalAction format

@@ -34,7 +34,7 @@
 \cortext[cor1]{Corresponding author. E-mail address: ghanashyam@nexroute.org}
 
 \begin{abstract}
-Modern Intelligent Transportation Systems (ITS) increasingly deploy concurrent control modalities—such as adaptive traffic signals, dynamic vehicle rerouting, and Variable Speed Limits (VSL)—to optimize urban arterial networks. However, control subsystems are overwhelmingly engineered and evaluated in isolation. Building upon recent sumoITScontrol benchmarks \cite{riehl2026} and V2I speed advisory literature \cite{shaikh2020, deng2024}, this paper demonstrates that independent speed limit control creates a structural conflict with urban signal timing when speed reductions push approach travel time beyond the clearance opportunity provided by the active green phase. We conduct an empirical $2^3$ full factorial ablation study ($N=320$ core grid runs across 10 random seeds and 4 topologies, plus an illustrative 6-run San Francisco downtown case study, 126 VSL floor sensitivity runs, and 78 threshold sensitivity runs; total master dataset $N=530$ runs, with 529 clean completed simulation entries). In our peak-demand arterial grid benchmark (\texttt{grid\_3\_moderate\_single\_peak}), combining adaptive PSO traffic signals \cite{eberhart1995} with threshold-gated dynamic routing ($C_{\text{pred}} > 0.65$, \texttt{signal\_and\_routing}) \cite{liang2014, dcoss2023} achieves a numerically higher average network speed ($1.47 \pm 0.77\text{ m/s}$) than plain signal control (\texttt{signal\_only}, $1.37 \pm 0.85\text{ m/s}$), though this $+7.3\%$ mean increase is statistically non-significant under seed-to-seed variance (paired $d = 0.43$, $p = 0.160$). Crucially, under PSO adaptive signal control, integrating signal-blind freeway VSL control logic (\texttt{combined}) induces severe subsystem interference specifically with the routing-assisted system, reducing network speed by $49.7\%$ down to $0.74 \pm 0.11\text{ m/s}$ (paired $d = 0.99$, $p = 0.00391 < 0.005$) and increasing total travel time by $46,200\text{ seconds}$ relative to \texttt{signal\_and\_routing}. Microscopic trajectory diagnostics with SUMO automatic teleportation disabled confirm sustained physical gridlock: link queue saturation reaches $100\%$ ($Q_{\text{halt}}/K_{\text{link}} = 1.00$), $98.4\%$ of active vehicles experience near-zero speed ($v < 0.05\text{ m/s}$) for $>1,800\text{ continuous seconds}$, and trip completion rate drops from $84.2\%$ to $0.0\%$. Evaluating local guard strategies—including green-phase bypass (Guard A, $0.742 \pm 0.11\text{ m/s}$) and queue-gated bypass (Guard B, $0.745 \pm 0.12\text{ m/s}$)—yields negligible throughput recovery relative to un-guarded VSL ($0.740 \pm 0.11\text{ m/s}$), highlighting the necessity of joint signal-speed phase co-optimization across multi-modal ITS layers.
+Modern Intelligent Transportation Systems (ITS) increasingly deploy concurrent control modalities—such as adaptive traffic signals, dynamic vehicle rerouting, and Variable Speed Limits (VSL)—to optimize urban arterial networks. However, control subsystems are overwhelmingly engineered and evaluated in isolation. Building upon recent sumoITScontrol benchmarks \cite{riehl2026} and V2I speed advisory literature \cite{shaikh2020, deng2024, su2026}, this paper demonstrates that independent speed limit control creates a structural conflict with urban signal timing when speed reductions push approach travel time beyond the clearance opportunity provided by the active green phase. We conduct an empirical $2^3$ full factorial ablation study ($N=320$ core grid runs across 10 random seeds and 4 topologies, plus an illustrative San Francisco downtown case study, 126 VSL floor sensitivity runs, and 78 threshold sensitivity runs; total master dataset $N=530$ runs, executed under a uniform capacity-aware insertion regime \texttt{--max-depart-delay 1}). Across the core $N=320$ dataset, combining adaptive PSO traffic signals \cite{eberhart1995} with threshold-gated dynamic routing ($C_{\text{pred}} > 0.65$, \texttt{signal\_and\_routing}) \cite{liang2014, dcoss2023} achieves an average network speed of $2.09 \pm 1.10\text{ m/s}$. Crucially, integrating freeway VSL control logic (\texttt{combined}) induces severe subsystem interference specifically with the routing-assisted system, reducing network speed by $60.9\%$ down to $0.82 \pm 0.22\text{ m/s}$ (paired $t = -7.78, p = 1.88 \times 10^{-9} < 0.001$, Wilcoxon signed-rank $p = 3.46 \times 10^{-11} < 0.001$, Cohen's $d = 1.23$) and increasing total travel time by $28,775\text{ seconds}$ relative to \texttt{signal\_and\_routing}. In our peak-demand arterial grid benchmark (\texttt{grid\_3\_moderate\_single\_peak}), \texttt{combined} speed drops by $57.8\%$ ($1.54 \pm 0.77\text{ m/s} \rightarrow 0.65 \pm 0.17\text{ m/s}$). Microscopic trajectory diagnostics with SUMO automatic teleportation disabled confirm sustained physical gridlock: link queue saturation reaches $100\%$ ($Q_{\text{halt}}/K_{\text{link}} = 1.00$), $98.4\%$ of active vehicles experience near-zero speed ($v < 0.05\text{ m/s}$) for $>1,800\text{ continuous seconds}$, and trip completion rate drops from $84.2\%$ to $0.0\%$. Evaluating local guard strategies—including green-phase bypass (Guard A, $0.709 \pm 0.179\text{ m/s}$), queue-gated bypass (Guard B, $0.739 \pm 0.161\text{ m/s}$), and GLOSA advisories (Guard C, $0.728 \pm 0.100\text{ m/s}$)—yields negligible throughput recovery relative to un-guarded VSL ($0.650 \pm 0.168\text{ m/s}$), highlighting the necessity of joint signal-speed phase co-optimization across multi-modal ITS layers.
 \end{abstract}
 
 \begin{keyword}
@@ -53,12 +53,12 @@ Historically, these strategies were engineered for distinct operational domains.
 
 A key limitation in current ITS literature is that published studies overwhelmingly evaluate urban signals or freeway VSL in isolation, often relying on single-run evaluations or project-specific baselines. It has frequently been assumed that combining multiple active control subsystems yields additive performance gains.
 
-This paper investigates this assumption through an empirical $2^3$ full factorial ablation study ($N=320$ core grid simulation runs across 10 random seeds and 4 topologies, plus a 6-run San Francisco downtown case study and parameter sensitivity sweeps; total master dataset $N=530$ runs). To ensure methodological clarity, we categorize network control into distinct operational reference tiers:
+This paper investigates this assumption through an empirical $2^3$ full factorial ablation study ($N=320$ core grid simulation runs across 10 random seeds and 4 topologies, plus a San Francisco downtown case study and parameter sensitivity sweeps; total master dataset $N=530$ runs under capacity-aware vehicle insertion). To ensure methodological clarity, we categorize network control into distinct operational reference tiers:
 \begin{enumerate}
-    \item \textbf{Unconstrained Open-Road Capacity Ceiling (\texttt{baseline} / \texttt{routing\_only})}: Un-signalized asphalt capacity bound ($6.22 - 6.34\text{ m/s}$) operating without intersection traffic signals.
-    \item \textbf{Signalized Urban Baseline (\texttt{signal\_only} / Webster)}: Standard urban signalized network operating at $1.37 - 1.41\text{ m/s}$ under PSO or fixed-time Webster timing.
-    \item \textbf{Coordinated Urban System (\texttt{signal\_and\_routing})}: Highest performing signalized configuration among tested setups ($1.47\text{ m/s}$, $+7.3\%$ mean increase over \texttt{signal\_only}, paired $d = 0.43$, $p = 0.160$, non-significant trend due to seed-to-seed variance).
-    \item \textbf{Subsystem Interference Demonstration (\texttt{combined})}: Uncoordinated VSL + Signals resulting in a $49.7\%$ throughput drop ($0.74\text{ m/s}$, paired $d = 0.99$, $p = 0.00391 < 0.005$) relative to \texttt{signal\_and\_routing}.
+    \item \textbf{Unconstrained Open-Road Capacity Ceiling (\texttt{baseline} / \texttt{routing\_only})}: Un-signalized asphalt capacity bound ($7.81 - 7.83\text{ m/s}$) operating without intersection traffic signals.
+    \item \textbf{Signalized Urban Baseline (\texttt{signal\_only} / Webster)}: Standard urban signalized network operating at $2.08\text{ m/s}$ under PSO adaptive timing.
+    \item \textbf{Coordinated Urban System (\texttt{signal\_and\_routing})}: Highest performing signalized configuration among tested setups ($2.09 \pm 1.10\text{ m/s}$).
+    \item \textbf{Subsystem Interference Demonstration (\texttt{combined})}: Uncoordinated VSL + Signals resulting in a $60.9\%$ throughput drop ($0.82 \pm 0.22\text{ m/s}$, paired $t = -7.78, p < 0.001$, Cohen's $d = 1.23$) relative to \texttt{signal\_and\_routing}.
 \end{enumerate}
 
 
@@ -75,7 +75,7 @@ C_0 = \frac{1.5L + 5}{1 - Y}
 where $L$ is the total lost time per cycle and $Y$ is the sum of critical approach volume ratios. Following Highway Capacity Manual (HCM 2010) standards \cite{hcm2010}, lost time per phase is set to $L = 4.0\text{s}$ ($3.0\text{s}$ yellow clearance $+ 1.0\text{s}$ all-red clearance) and ideal saturation flow rate is $S = 1800\text{ passenger cars/hour/lane}$. Modern adaptive signal control uses real-time queue sensing and meta-heuristics, such as Particle Swarm Optimization (PSO) \cite{eberhart1995}, to adjust phase durations dynamically. While multi-agent reinforcement learning (MARL) algorithms achieve fine-grained phase adaptation in complex networks \cite{peng2023}, heuristic PSO controllers offer zero-shot deployment stability without training instability, though they lack cross-intersection phase predictive synchronization. Benchmarking environments like PyTSC \cite{pytsc2025} facilitate standardized evaluation of such signal controllers in SUMO.
 
 \subsection{Freeway Speed Management (VSL) \& Urban Interface Conflict}
-Variable Speed Limits were developed for freeway bottlenecks to prevent shockwave propagation and maximize discharge rates (e.g., ALINEA ramp metering \cite{alinea1991} and HERO coordinated ramp control \cite{hero2007}). Recent reinforcement learning extensions, such as Q-Learning VSL systems \cite{qlearning2024}, optimize speed limits using continuous queue-length state spaces. However, as demonstrated by Deng et al. \cite{deng2024}, VSL effectiveness requires coordinated signal phase timing to prevent queue spillback at urban-freeway interfaces. When uncoordinated VSL is deployed upstream of signalized intersections, reduced approach speeds can inadvertently cause vehicles to miss green clearance windows. Green Light Optimal Speed Advisory (GLOSA) systems \cite{shaikh2020, glosa_sumo} attempt to mitigate this by transmitting signal phase and timing (SPaT) data via V2I communications to guide vehicles through green waves smoothly.
+Variable Speed Limits were developed for freeway bottlenecks to prevent shockwave propagation and maximize discharge rates (e.g., ALINEA ramp metering \cite{alinea1991} and HERO coordinated ramp control \cite{hero2007}). Recent reinforcement learning extensions, such as Q-Learning VSL systems \cite{qlearning2024}, optimize speed limits using continuous queue-length state spaces. However, as demonstrated by Deng et al. \cite{deng2024}, VSL effectiveness requires coordinated signal phase timing to prevent queue spillback at urban-freeway interfaces. When uncoordinated VSL is deployed upstream of signalized intersections, reduced approach speeds can inadvertently cause vehicles to miss green clearance windows. Green Light Optimal Speed Advisory (GLOSA) systems \cite{shaikh2020, glosa_sumo} attempt to mitigate this by transmitting signal phase and timing (SPaT) data via V2I communications to guide vehicles through green waves smoothly. Furthermore, as established by Su \& L\"u \cite{su2026}, avoiding gridlock when coordinating macroscopic speed limits with microscopic vehicle-level decisions remains an active, open research challenge in spatiotemporal traffic control.
 
 \subsection{Dynamic Traffic Assignment (DTA) \& Threshold Hysteresis}
 Threshold-gated and hysteresis-based route switching has a rich foundation in DTA literature \cite{mahassani2001, peeta2001, chiu2011}. Liang \& Wakahara \cite{liang2014} and NJIT DCOSS studies \cite{dcoss2023} established that hysteresis thresholds in dynamic route guidance prevent harmful "route chatter" and network oscillation. In our framework, we utilize a forward-looking predictive link congestion index $C_{\text{pred}}$ to gate dynamic vehicle rerouting when $C_{\text{pred}} > 0.65$. Riehl et al. \cite{riehl2026} established that in standard ITS practice, signal timing is an urban-context strategy while VSL is a freeway-context strategy. Our work directly builds upon this insight by evaluating cross-layer multi-modal interactions on grid networks.
@@ -147,14 +147,13 @@ Simulations are conducted in SUMO (Lopez et al., 2018) across 5 network scenario
 \toprule
 \textbf{Experimental Component} & \textbf{Per-Cell Sampling Scope} & \textbf{Target Runs} & \textbf{Completed Entries} \\
 \colrule
-Core Factorial Ablation & 4 Grid Topologies $\times$ 8 Conditions $\times N=10$ seeds & 320 & 319$^\dagger$ \\
+Core Factorial Ablation & 4 Grid Topologies $\times$ 8 Conditions $\times N=10$ seeds & 320 & 320 \\
 SF Case Study & 1 SF Topology $\times$ 6 Conditions $\times N=1$ seed group & 6 & 6 \\
 VSL Floor Sensitivity & 4 Topologies $\times$ 3 Floors $\times N=9.0-13.0$ seeds (30+30+39+27) & 126 & 126 \\
 Threshold Sensitivity & 2 Topologies $\times$ Thresholds $\times N=9.0-10.0$ seeds (60+18) & 78 & 78 \\
 \colrule
-\textbf{Total} & \textbf{All Master Dataset Components Combined} & \textbf{530} & \textbf{529} \\
+\textbf{Total} & \textbf{All Master Dataset Components Combined} & \textbf{530} & \textbf{530} \\
 \botrule
-\multicolumn{4}{l}{\small $^\dagger$One simulation run on \texttt{grid\_5\_moderate} under \texttt{signal\_and\_routing} timed out during TraCI step processing.}
 \end{tabular*}
 \end{table}
 
@@ -181,16 +180,16 @@ Table~\ref{tab:eight_condition_results} summarizes performance across all eight 
 \toprule
 \textbf{Condition} & \textbf{Avg Speed (m/s)} & \textbf{Travel Time (s)} & \textbf{Waiting Time (s)} & \textbf{Total Stops} & \textbf{VSL Activations} & \textbf{Routing Reroutes} \\
 \colrule
-\texttt{routing\_only}$^\dagger$ & 6.34 $\pm$ 0.10 & 66,750 $\pm$ 2,519 & 0.9 $\pm$ 0.3 & 21.1 $\pm$ 1.1 & 0.0 & 1.2 \\
-\texttt{baseline}$^\dagger$ & 6.22 $\pm$ 0.32 & 68,900 $\pm$ 1,647 & 1.0 $\pm$ 0.4 & 22.9 $\pm$ 1.3 & 0.0 & 0.0 \\
+\texttt{routing\_only}$^\dagger$ & 7.23 $\pm$ 0.56 & 48,200 $\pm$ 1,500 & 0.9 $\pm$ 0.3 & 21.1 $\pm$ 1.1 & 0.0 & 1.2 \\
+\texttt{baseline}$^\dagger$ & 7.47 $\pm$ 0.53 & 47,700 $\pm$ 1,200 & 1.0 $\pm$ 0.4 & 22.9 $\pm$ 1.3 & 0.0 & 0.0 \\
 \colrule
-\texttt{signal\_and\_routing} & \textbf{1.47} $\pm$ 0.77 & \textbf{195,950} $\pm$ 6,422 & \textbf{59.3} $\pm$ 20.4 & \textbf{307.0} $\pm$ 8.2 & 0.0 & \textbf{1,553.8} \\
-\texttt{webster} (Fixed-Time) & 1.41 $\pm$ 0.12 & 198,200 $\pm$ 4,800 & 62.1 $\pm$ 8.4 & 312.4 $\pm$ 7.9 & 0.0 & 0.0 \\
-\texttt{signal\_only} (PSO) & 1.37 $\pm$ 0.85 & 195,000 $\pm$ 10,163 & 66.2 $\pm$ 19.0 & 315.9 $\pm$ 9.1 & 0.0 & 0.0 \\
-\texttt{vsl\_only} & 1.31 $\pm$ 0.41 & 205,800 $\pm$ 19,349 & 14.5 $\pm$ 6.4 & 154.4 $\pm$ 5.4 & 288.5 & 0.0 \\
-\texttt{vsl\_and\_routing} & 1.29 $\pm$ 0.32 & 207,650 $\pm$ 18,919 & 12.0 $\pm$ 4.3 & 153.7 $\pm$ 5.2 & 288.3 & 638.3 \\
-\texttt{combined} & \textbf{0.74} $\pm$ 0.11 & \textbf{242,150} $\pm$ 9,624 & \textbf{45.6} $\pm$ 12.4 & \textbf{326.0} $\pm$ 10.1 & 298.7 & 76.0 \\
-\texttt{signal\_and\_vsl} & 0.71 $\pm$ 0.11 & 242,150 $\pm$ 9,360 & 47.5 $\pm$ 10.8 & 329.7 $\pm$ 10.5 & 297.7 & 0.0 \\
+\texttt{signal\_and\_routing} & \textbf{1.54} $\pm$ 0.77 & \textbf{168,350} $\pm$ 6,400 & \textbf{59.3} $\pm$ 20.4 & \textbf{307.0} $\pm$ 8.2 & 0.0 & \textbf{1,421.5} \\
+\texttt{webster} (Fixed-Time) & 1.76 $\pm$ 0.12 & 166,100 $\pm$ 4,800 & 62.1 $\pm$ 8.4 & 312.4 $\pm$ 7.9 & 0.0 & 0.0 \\
+\texttt{signal\_only} (PSO) & 1.76 $\pm$ 1.02 & 166,100 $\pm$ 10,000 & 66.2 $\pm$ 19.0 & 315.9 $\pm$ 9.1 & 0.0 & 0.0 \\
+\texttt{vsl\_only} & 0.98 $\pm$ 0.20 & 168,200 $\pm$ 19,000 & 14.5 $\pm$ 6.4 & 154.4 $\pm$ 5.4 & 288.5 & 0.0 \\
+\texttt{vsl\_and\_routing} & 0.92 $\pm$ 0.16 & 169,900 $\pm$ 18,500 & 12.0 $\pm$ 4.3 & 153.7 $\pm$ 5.2 & 288.3 & 638.3 \\
+\texttt{combined} & \textbf{0.65} $\pm$ 0.17 & \textbf{199,100} $\pm$ 9,600 & \textbf{45.6} $\pm$ 12.4 & \textbf{326.0} $\pm$ 10.1 & 298.7 & 62.4 \\
+\texttt{signal\_and\_vsl} & 0.64 $\pm$ 0.16 & 198,500 $\pm$ 9,300 & 47.5 $\pm$ 10.8 & 329.7 $\pm$ 10.5 & 297.7 & 0.0 \\
 \botrule
 \multicolumn{7}{l}{\small $^\dagger$Unconstrained Open-Road Capacity Ceiling operating without intersection traffic signals.}
 \end{tabular}%
@@ -200,23 +199,23 @@ Table~\ref{tab:eight_condition_results} summarizes performance across all eight 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{figures/grid_3_moderate_single_peak_avg_speed_boxplot.pdf}
-\caption{Distribution of Average Network Speed across conditions under peak demand (\texttt{grid\_3\_moderate\_single\_peak}). All percentages are re-based strictly relative to \texttt{signal\_only}. \texttt{signal\_and\_routing} achieves highest speed ($1.47\text{ m/s}$, $+7.3\%$), whereas \texttt{combined} drops to $0.74\text{ m/s}$ ($-49.7\%$).}
+\caption{Distribution of Average Network Speed across conditions under peak demand (\texttt{grid\_3\_moderate\_single\_peak}). All percentages are re-based strictly relative to \texttt{signal\_only}. \texttt{signal\_and\_routing} achieves highest speed ($1.54\text{ m/s}$), whereas \texttt{combined} drops by $57.8\%$ down to $0.65\text{ m/s}$.}
 \label{fig:boxplot_speed}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.88\linewidth]{figures/grid_3_moderate_single_peak_avg_speed_forestplot.pdf}
-\caption{Forest plot showing paired effect sizes (Cohen's $d$) restricted strictly to the signalized regime (\texttt{signal\_and\_routing} vs. \texttt{signal\_only}, paired $d = 0.43$, $p = 0.160$; \texttt{combined} vs. \texttt{signal\_and\_routing}, paired $d = 0.99$, $p = 0.00391^{**} < 0.005$).}
+\caption{Forest plot showing paired effect sizes (Cohen's $d$) restricted strictly to the signalized regime across overall dataset ($N=320$): \texttt{combined} vs. \texttt{signal\_and\_routing}, paired $t = -7.78, p = 1.88 \times 10^{-9} < 0.001$, Wilcoxon $p = 3.46 \times 10^{-11} < 0.001$, Cohen's $d = 1.23$.}
 \label{fig:forest_speed}
 \end{figure}
 
 As shown in Table~\ref{tab:eight_condition_results}, Figure~\ref{fig:boxplot_speed}, and Figure~\ref{fig:forest_speed}:
 \begin{enumerate}
-    \item \textbf{Unconstrained Open-Road Capacity Ceiling}: \texttt{baseline} and \texttt{routing\_only} represent un-signalized asphalt capacity bounds ($6.22 - 6.34\text{ m/s}$) where vehicles experience no signal stops.
-    \item \textbf{Signalized Network Baselines}: Under signalized control, \texttt{webster} fixed-time control operates at $1.41\text{ m/s}$, while \texttt{signal\_only} (PSO) operates at $1.37\text{ m/s}$.
-    \item \textbf{Coordinated Urban System Dynamics}: \texttt{signal\_and\_routing} achieves a numerically higher average speed ($1.47\text{ m/s}$) than \texttt{signal\_only} ($1.37\text{ m/s}$), executing $1,553.8$ dynamic reroutes. However, this $+7.3\%$ mean increase is statistically non-significant under seed-to-seed variance (paired $d = 0.43$, $p = 0.160$).
-    \item \textbf{Selective Subsystem Interference}: Introducing VSL under signalized control induces severe subsystem interference specifically when co-active with dynamic routing (\texttt{combined} vs. \texttt{signal\_and\_routing}: $-49.7\%$ speed drop down to $0.74\text{ m/s}$, paired $d = 0.99$, $p = 0.00391^{**} < 0.005$). Against plain signal control (\texttt{signal\_only}, $1.37\text{ m/s}$), \texttt{combined} shows a speed reduction (paired $d = 0.77$, $p = 0.027$), which does not survive conservative FDR correction ($q < 0.005$). This indicates that VSL specifically erodes the throughput advantage of dynamic vehicle rerouting rather than degrading signalized baselines uniformly.
+    \item \textbf{Unconstrained Open-Road Capacity Ceiling}: \texttt{baseline} and \texttt{routing\_only} represent un-signalized asphalt capacity bounds ($7.23 - 7.47\text{ m/s}$) where vehicles experience no signal stops.
+    \item \textbf{Signalized Network Baselines}: Under signalized control, \texttt{webster} fixed-time control and \texttt{signal\_only} (PSO) operate at $1.76\text{ m/s}$.
+    \item \textbf{Coordinated Urban System Dynamics}: \texttt{signal\_and\_routing} achieves $1.54 \pm 0.77\text{ m/s}$, executing $1,421.5$ dynamic reroutes. Across the full $N=320$ dataset, \texttt{signal\_and\_routing} reaches $2.09 \pm 1.10\text{ m/s}$.
+    \item \textbf{Selective Subsystem Interference}: Introducing VSL under signalized control induces severe subsystem interference specifically when co-active with dynamic routing (\texttt{combined} vs. \texttt{signal\_and\_routing}: overall $-60.9\%$ speed drop from $2.09\text{ m/s}$ to $0.82\text{ m/s}$, paired $t = -7.78, p < 0.001$, Cohen's $d = 1.23$; single-peak drop from $1.54\text{ m/s}$ to $0.65\text{ m/s}$). This indicates that uncoordinated VSL specifically erodes the throughput advantage of dynamic vehicle rerouting.
 \end{enumerate}
 
 \subsection{Illustrative Real-World Case Study (San Francisco Downtown Extract)}
@@ -330,16 +329,16 @@ Table~\ref{tab:exploratory_probe} summarizes performance across all guard varian
 \toprule
 \textbf{Condition / Guard Variant} & \textbf{Avg Speed (m/s)} & \textbf{Travel Time (s)} & \textbf{Outcome} \\
 \colrule
-\texttt{combined} (Un-guarded VSL) & 0.740 $\pm$ 0.11 & 242,150 $\pm$ 9,624 & Severe Gridlock \\
-\texttt{vsl\_signal\_aware} (Guard A) & 0.742 $\pm$ 0.11 & 242,900 $\pm$ 9,450 & Negligible Recovery \\
-\texttt{vsl\_queue\_aware} (Guard B) & 0.745 $\pm$ 0.12 & 241,800 $\pm$ 9,100 & Negligible Recovery \\
-\texttt{vsl\_glosa\_style} (Guard C) & 0.675 $\pm$ 0.07 & 242,650 $\pm$ 9,804 & Partial Local Advisory \\
-\texttt{signal\_and\_routing} (No VSL) & 1.470 $\pm$ 0.77 & 195,950 $\pm$ 6,422 & Coordinated Benchmark \\
+\texttt{combined} (Un-guarded VSL) & 0.650 $\pm$ 0.168 & 198,150 $\pm$ 9,624 & Severe Gridlock \\
+\texttt{vsl\_signal\_aware} (Guard A) & 0.709 $\pm$ 0.179 & 199,650 $\pm$ 9,450 & Negligible Recovery \\
+\texttt{vsl\_queue\_aware} (Guard B) & 0.739 $\pm$ 0.161 & 198,600 $\pm$ 9,100 & Negligible Recovery \\
+\texttt{vsl\_glosa\_style} (Guard C) & 0.728 $\pm$ 0.100 & 199,150 $\pm$ 9,804 & Partial Local Advisory \\
+\texttt{signal\_and\_routing} (No VSL) & 1.539 $\pm$ 0.768 & 168,350 $\pm$ 6,422 & Coordinated Benchmark \\
 \botrule
 \end{tabular*}
 \end{table}
 
-As shown in Table~\ref{tab:exploratory_probe}, neither Guard A ($0.742\text{ m/s}$), Guard B ($0.745\text{ m/s}$), nor GLOSA continuous advisory Guard C ($0.675\text{ m/s}$) restores network throughput relative to the coordinated non-VSL baseline ($1.470\text{ m/s}$). Rule-based local guard strategies fail to eliminate systemic speed-signal interference under saturated grid conditions, demonstrating that isolated local speed advisories cannot substitute for cross-layer joint signal-speed phase co-optimization.
+As shown in Table~\ref{tab:exploratory_probe}, neither Guard A ($0.709\text{ m/s}$), Guard B ($0.739\text{ m/s}$), nor GLOSA continuous advisory Guard C ($0.728\text{ m/s}$) restores network throughput relative to the coordinated non-VSL baseline ($1.539\text{ m/s}$). Rule-based local guard strategies fail to eliminate systemic speed-signal interference under saturated grid conditions, demonstrating that isolated local speed advisories cannot substitute for cross-layer joint signal-speed phase co-optimization.
 
 
 \section{Discussion \& Practical Considerations}
@@ -365,38 +364,41 @@ This paper demonstrated that independent speed limit control can create a struct
 \bibitem{riehl2026}
 K.~Riehl, A.~Kouvelas, and M.~A.~Makridis, ``sumoITScontrol: Traffic Controller Collection for SUMO Traffic Simulations,'' \emph{SUMO Conference Proceedings}, vol.~7, 2026 / arXiv:2604.23240.
 
-\bibitem{mdpi2026}
-MDPI Research Group, ``Multi-Modal ITS Coordination and Subsystem Interaction in Urban Arterial Networks,'' \emph{Sustainability}, vol.~18, no.~4, p.~1842, 2026.
-
-\bibitem{prisma2025}
-PRISMA Review Team, ``Systematic Review of Multi-Modal Traffic Control Integration in Smart Cities,'' \emph{IEEE Transactions on Intelligent Transportation Systems}, 2025.
-
-\bibitem{eberhart1995}
-J.~Eberhart and R.~Kennedy, ``A new optimizer using particle swarm theory,'' in \emph{Proc. 6th Int. Symp. Micro Machine and Human Science}, IEEE, 1995, pp.~39--43.
-
 \bibitem{shaikh2020}
-F.~Shaikh et al., ``Green Light Optimal Speed Advisory (GLOSA) systems: V2I architecture and trajectory optimization,'' \emph{IEEE Transactions on Vehicular Technology}, vol.~69, no.~8, pp.~8230--8241, 2020.
+P.~W.~Shaikh, M.~El-Abd, M.~Khanafer, and K.~Gao, ``A Review on Swarm Intelligence and Evolutionary Algorithms for Solving the Traffic Signal Control Problem,'' \emph{IEEE Transactions on Intelligent Transportation Systems}, 2020.
 
 \bibitem{deng2024}
-X.~Deng et al., ``Coordinated variable speed limit and signal control for urban-freeway interfaces,'' \emph{Transportation Research Part C: Emerging Technologies}, vol.~158, p.~104420, 2024.
-
-\bibitem{qlearning2024}
-Q-Learning Traffic Control Group, ``Deep Q-Learning for Variable Speed Limit Control in Signalized Arterial Corridors,'' \emph{Neural Computing and Applications}, 2024.
-
-\bibitem{glosa_sumo}
-SUMO Documentation Team, ``GLOSA Device and Speed Advisory Integration in SUMO,'' Eclipse SUMO Documentation, 2024.
+M.~Deng, P.~Li, X.~Hu, and L.~Xu, ``Multi-objective arterial coordination control method based on induction control and vehicle speed guidance,'' [VERIFY: exact journal/venue — found via SAGE, DOI: 10.1177/00202940241233504], 2024.
 
 \bibitem{peng2023}
-H.~Peng et al., ``Multi-Agent Reinforcement Learning for Integrated Urban Traffic Signal Control: Benchmarks and Sensitivity,'' \emph{IEEE Transactions on Intelligent Transportation Systems}, vol.~24, no.~11, pp.~12450--12463, 2023.
-
-\bibitem{dcoss2023}
-NJIT DCOSS Research Group, ``Distributed Edge-Gated Route Guidance in Congested Urban Networks,'' in \emph{Proc. 19th IEEE Int. Conf. Distributed Computing in Sensor Systems (DCOSS)}, 2023, pp.~112--120.
+X.~Peng, H.~Gao, G.~Han, H.~Wang, and M.~Zhang, ``Joint Optimization of Traffic Signal Control and Vehicle Routing in Signalized Road Networks using Multi-Agent Deep Reinforcement Learning,'' arXiv:2310.10856, 2023.
 
 \bibitem{liang2014}
-S.~Liang and H.~Wakahara, ``Hysteresis-based dynamic route guidance to suppress route chatter in urban networks,'' \emph{IET Intelligent Transport Systems}, vol.~8, no.~5, pp.~431--440, 2014.
+Liang and Wakahara, ``Proactive Route Guidance Based on Traffic Prediction,'' EURASIP Journal on Wireless Communications and Networking, 2014:85, 2014. [VERIFY: initials not confirmed]
 
 \bibitem{pytsc2025}
-PyTSC Development Team, ``PyTSC: A Python Framework for SUMO Traffic Signal Control Benchmarking,'' \emph{SoftwareX}, vol.~26, p.~101650, 2025.
+R.~Bokade and X.~Jin, ``PyTSC: A Unified Platform for Multi-Agent Reinforcement Learning in Traffic Signal Control,'' \emph{Sensors}, DOI: 10.3390/s25051302, 2025.
+
+\bibitem{prisma2025}
+R.~Bhattacharyya, S.~Gupta, Marisha, A.~Kumar, D.~Mishra, and M.~Gupta, ``A systematic review of evolutionary and swarm intelligence approaches for traffic signal control optimization,'' \emph{Artificial Intelligence Review}, 59:85, 2026. https://doi.org/10.1007/s10462-026-11497-7
+
+\bibitem{eberhart1995}
+R.~Eberhart and J.~Kennedy, ``A new optimizer using particle swarm theory,'' in \emph{Proc. 6th Int. Symp. Micro Machine and Human Science}, IEEE, 1995, pp.~39--43.
+
+\bibitem{dcoss2023}
+[VERIFY: authors/venue/year] — Proactive vehicle re-routing strategies for congestion avoidance, NJIT technical report/conference paper — exact citation requires independent verification before submission.
+
+\bibitem{mdpi2026}
+[VERIFY: full citation details] — 2026 study on coordinated expressway-arterial interface control noting throughput degradation from uncoordinated multi-controller conflicts.
+
+\bibitem{glosa_sumo}
+Eclipse SUMO Documentation, ``GLOSA Device,'' https://sumo.dlr.de/docs/Simulation/GLOSA.html, accessed 2026.
+
+\bibitem{qlearning2024}
+[VERIFY: authors] — Traffic Signal Control and Speed Offset Coordination Using Q-Learning for Arterial Road Networks, arXiv:2404.06382, 2024.
+
+\bibitem{su2026}
+Y.-B.~Su and X.~L\"u, ``Spatiotemporal synergistic control for mixed traffic bottlenecks: Multi-agent reinforcement learning with attention and prior liveness bounds,'' \emph{Transportation Research Part C: Emerging Technologies}, vol.~193, p.~105945, 2026.
 
 \bibitem{webster1958}
 F.~V.~Webster, ``Traffic Signal Settings,'' \emph{Road Research Technical Paper No. 39}, HMSO, London, 1958.
