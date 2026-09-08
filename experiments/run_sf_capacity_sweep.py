@@ -85,15 +85,24 @@ def run_sf_condition(condition: str, seed: int = 1, port: int = 9400):
 
 def run_sf_sweep():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    if MANIFEST.exists():
-        MANIFEST.unlink()
-        
+    completed_conds = set()
     results = []
+    if MANIFEST.exists():
+        with open(MANIFEST, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    item = json.loads(line)
+                    results.append(item)
+                    completed_conds.add(item.get("condition"))
+        
     conditions = ["routing_only", "baseline", "signal_and_routing", "signal_only", "vsl_only", "combined"]
     
     print("Starting sequential San Francisco Downtown Capacity-Aware Case Study Sweep...", flush=True)
     
     for idx, cond in enumerate(conditions):
+        if cond in completed_conds:
+            print(f"Skipping already completed SF condition '{cond}'", flush=True)
+            continue
         print(f"Running SF condition '{cond}'...", flush=True)
         row = run_sf_condition(cond, seed=1, port=9400 + idx)
         if row and "avg_speed" in row:

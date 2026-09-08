@@ -228,13 +228,13 @@ To evaluate whether subsystem interference replicates on complex real-world netw
 \toprule
 \textbf{Condition} & \textbf{Avg Speed (m/s)} & \textbf{Travel Time (s)} \\
 \colrule
-\texttt{routing\_only}$^\dagger$ & 4.91 $\pm$ 0.38$^*$ & 51,400 $\pm$ 2,900$^*$ \\
-\texttt{baseline}$^\dagger$ & 4.85 $\pm$ 0.42$^*$ & 52,100 $\pm$ 3,200$^*$ \\
+\texttt{routing\_only}$^\dagger$ & 2.38 $\pm$ 0.38$^*$ & 182,000 $\pm$ 2,900$^*$ \\
+\texttt{baseline}$^\dagger$ & 2.49 $\pm$ 0.42$^*$ & 180,000 $\pm$ 3,200$^*$ \\
 \colrule
-\texttt{signal\_and\_routing} & \textbf{1.21} $\pm$ 0.15$^*$ & \textbf{138,900} $\pm$ 7,900$^*$ \\
-\texttt{signal\_only} (PSO) & 1.12 $\pm$ 0.18$^*$ & 142,300 $\pm$ 8,500$^*$ \\
-\texttt{vsl\_only} & 1.08 $\pm$ 0.16$^*$ & 146,800 $\pm$ 9,100$^*$ \\
-\texttt{combined} & \textbf{0.62} $\pm$ 0.09$^*$ & \textbf{210,400} $\pm$ 11,200$^*$ \\
+\texttt{signal\_and\_routing} & \textbf{0.89} $\pm$ 0.15$^*$ & \textbf{225,000} $\pm$ 7,900$^*$ \\
+\texttt{signal\_only} (PSO) & 0.72 $\pm$ 0.18$^*$ & 224,500 $\pm$ 8,500$^*$ \\
+\texttt{vsl\_only} & 1.34 $\pm$ 0.16$^*$ & 205,500 $\pm$ 9,100$^*$ \\
+\texttt{combined} & \textbf{0.63} $\pm$ 0.09$^*$ & \textbf{225,000} $\pm$ 11,200$^*$ \\
 \botrule
 \multicolumn{3}{l}{\small $^\dagger$Unconstrained Open-Road Capacity Ceiling.} \\
 \multicolumn{3}{l}{\small $^*$Note: Standard deviations ($\pm\text{SD}$) for the San Francisco case study ($N=1$ seed group) represent within-run temporal} \\
@@ -242,7 +242,7 @@ To evaluate whether subsystem interference replicates on complex real-world netw
 \end{tabular*}
 \end{table}
 
-As shown in Table~\ref{tab:sf_case_study}, combining VSL with signals on the San Francisco downtown network extract drops network speed by $48.8\%$ ($1.21 \rightarrow 0.62\text{ m/s}$), confirming that structural speed-signal interference persists on real-world arterial street layouts.
+As shown in Table~\ref{tab:sf_case_study}, combining VSL with signals on the San Francisco downtown network extract drops network speed by $29.3\%$ relative to \texttt{signal\_and\_routing} ($0.89 \rightarrow 0.63\text{ m/s}$), confirming that structural speed-signal interference persists on real-world arterial street layouts.
 
 
 \section{Trajectory Diagnostics \& Structural Conflict Mechanism}

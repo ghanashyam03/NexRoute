@@ -1277,19 +1277,26 @@ class AdvancedTrafficManager:
                 
                 # Add coordination penalty
                 if len(traci.trafficlight.getIDList()) > 1:
-                    for other_tls in traci.trafficlight.getIDList():
-                        if other_tls != tls_id:
-                            try:
-                                distance = self._get_signal_distance(tls_id, other_tls)
-                                if distance < 300:  # Only consider nearby signals
-                                    other_phase = traci.trafficlight.getPhase(other_tls)
-                                    phase_diff = abs(current_phase - other_phase)
-                                    
-                                    # Calculate coordination score based on phase difference
-                                    coord_score = phase_diff * (1 - (distance / 300))
-                                    signal_score += coord_score * 0.5  # Reduced weight for coordination
-                            except:
-                                continue
+                    if not hasattr(self, '_nearby_signals_cache'):
+                        self._nearby_signals_cache = {}
+                        tls_list = traci.trafficlight.getIDList()
+                        for t_id in tls_list:
+                            nearby = []
+                            for o_id in tls_list:
+                                if o_id != t_id:
+                                    dist = self._get_signal_distance(t_id, o_id)
+                                    if dist < 300:
+                                        nearby.append((o_id, dist))
+                            self._nearby_signals_cache[t_id] = nearby
+                    
+                    for other_tls, distance in self._nearby_signals_cache.get(tls_id, []):
+                        try:
+                            other_phase = traci.trafficlight.getPhase(other_tls)
+                            phase_diff = abs(current_phase - other_phase)
+                            coord_score = phase_diff * (1 - (distance / 300))
+                            signal_score += coord_score * 0.5
+                        except:
+                            continue
                 
                 # Add timing penalties
                 if base_green_time < self.MIN_GREEN_TIME * 1.2:  # Too short
@@ -1315,6 +1322,10 @@ class AdvancedTrafficManager:
     def _get_signal_distance(self, tls1_id: str, tls2_id: str) -> float:
         """Calculate distance between two traffic signals."""
         try:
+            if not hasattr(self, '_known_junctions'):
+                self._known_junctions = set(traci.junction.getIDList())
+            if tls1_id not in self._known_junctions or tls2_id not in self._known_junctions:
+                return float('inf')
             pos1 = traci.junction.getPosition(tls1_id)
             pos2 = traci.junction.getPosition(tls2_id)
             return np.sqrt((pos1[0] - pos2[0])**2 + (pos1[1] - pos2[1])**2)
