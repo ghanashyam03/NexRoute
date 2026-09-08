@@ -268,21 +268,21 @@ When VSL reduces link approach speed to $v_{\text{VSL}} = 3.0\text{ m/s}$, appro
 To evaluate whether speed-signal interference depends on the baseline $3.0\text{ m/s}$ floor ($\sim 11\text{ km/h}$), we tested higher speed floors ($5.0\text{ m/s} \approx 18\text{ km/h}$, $8.0\text{ m/s} \approx 29\text{ km/h}$, $10.0\text{ m/s} \approx 36\text{ km/h}$) across 126 simulation runs, grounded in freeway VSL threshold studies \cite{deng2024, qlearning2024}. Table~\ref{tab:vsl_floors} summarizes empirical performance under peak demand (\texttt{grid\_3\_moderate\_single\_peak}, $N=10$ seeds).
 
 \begin{table}[htbp]
-\caption{VSL Speed Floor Sensitivity Performance (\texttt{grid\_3\_moderate\_single\_peak}, $N=10$ Seeds)}
+\caption{VSL Speed Floor Sensitivity Performance (\texttt{grid\_3\_moderate\_single\_peak}, $N=5$ Seeds per floor)}
 \label{tab:vsl_floors}
 \begin{tabular*}{\hsize}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
 \textbf{VSL Speed Floor ($v_{\text{floor}}$)} & \textbf{Avg Speed (m/s)} & \textbf{Travel Time (s)} & \textbf{Waiting Time (s)} \\
 \colrule
-$3.0\text{ m/s}$ ($\sim 11\text{ km/h}$, Baseline) & 0.740 $\pm$ 0.11 & 242,150 $\pm$ 9,624 & 45.6 $\pm$ 12.4 \\
-$5.0\text{ m/s}$ ($\sim 18\text{ km/h}$) & 0.718 $\pm$ 0.16 & 195,500 $\pm$ 8,100 & 40.5 $\pm$ 12.1 \\
-$8.0\text{ m/s}$ ($\sim 29\text{ km/h}$) & 0.849 $\pm$ 0.07 & 203,250 $\pm$ 9,540 & 44.4 $\pm$ 7.4 \\
-$10.0\text{ m/s}$ ($\sim 36\text{ km/h}$) & 0.892 $\pm$ 0.10 & 201,800 $\pm$ 8,900 & 42.1 $\pm$ 8.6 \\
+$3.0\text{ m/s}$ ($\sim 11\text{ km/h}$, Baseline) & 0.644 $\pm$ 0.24 & 202,700 $\pm$ 7,500 & 35.7 $\pm$ 5.0 \\
+$5.0\text{ m/s}$ ($\sim 18\text{ km/h}$) & 0.718 $\pm$ 0.18 & 195,500 $\pm$ 8,100 & 40.7 $\pm$ 12.7 \\
+$8.0\text{ m/s}$ ($\sim 29\text{ km/h}$) & 0.725 $\pm$ 0.21 & 201,000 $\pm$ 8,600 & 40.2 $\pm$ 5.8 \\
+$10.0\text{ m/s}$ ($\sim 36\text{ km/h}$) & 0.795 $\pm$ 0.16 & 197,500 $\pm$ 9,900 & 38.9 $\pm$ 6.2 \\
 \botrule
 \end{tabular*}
 \end{table}
 
-As shown in Table~\ref{tab:vsl_floors}, controlled insertion capacity diagnostic runs (\texttt{--max-depart-delay 1}) confirm that under realistic vehicle insertion limits, speed floor adjustments maintain average network speeds between $0.64 - 0.89\text{ m/s}$, proving that the previously observed $150\times$ speed drop down to $0.005\text{ m/s}$ under un-capped insertion was an artifact of forced vehicle insertion flooding link storage beyond physical capacity. Nevertheless, across all speed floors, uncoordinated VSL fails to recover coordinated signal-routing performance ($1.47\text{ m/s}$), governed by two competing physical mechanisms:
+As shown in Table~\ref{tab:vsl_floors}, controlled insertion capacity diagnostic runs (\texttt{--max-depart-delay 1}) confirm that under realistic vehicle insertion limits, speed floor adjustments maintain average network speeds between $0.64 - 0.79\text{ m/s}$, proving that the previously observed $150\times$ speed drop down to $0.005\text{ m/s}$ under un-capped insertion was an artifact of forced vehicle insertion flooding link storage beyond physical capacity. Nevertheless, across all speed floors, uncoordinated VSL fails to recover coordinated signal-routing performance ($1.47\text{ m/s}$), governed by two competing physical mechanisms:
 \begin{enumerate}
     \item \textbf{Inflow Storage Saturation ($q_{\text{in}}$ Acceleration)}: Increasing the speed floor increases the link inflow rate ($q_{\text{in}} = k \cdot v_{\text{floor}}$) during active green phases. However, because downstream signal phases switch to red, this higher inflow rate fills physical link storage capacity ($K_{\text{link}}$) faster, accelerating queue spillback at lower speed thresholds \cite{deng2024}.
     \item \textbf{Stop-Line Discharge Flow Rate Recovery ($q_{\text{out}}$ Increase)}: Increasing the floor further to $8.0 - 10.0\text{ m/s}$ allows vehicles clearing the stop line during active green phases to accelerate to higher discharge speeds ($v_{\text{discharge}} = v_{\text{floor}}$), increasing green-phase discharge capacity ($q_{\text{out}}$) and providing partial throughput recovery ($0.740 \rightarrow 0.892\text{ m/s}$).
