@@ -33,8 +33,11 @@ def init_traffic_manager(
     enable_vsl: Optional[bool] = None,
     enable_routing: Optional[bool] = None,
     vsl_signal_aware: bool = False,
+    vsl_queue_aware: bool = False,
+    vsl_glosa_style: bool = False,
     vsl_min_speed: float = 5.0,
-    routing_threshold: float = 0.65
+    routing_threshold: float = 0.65,
+    port: Optional[int] = None
 ) -> AdvancedTrafficManager:
     """Initialize or reconfigure the traffic manager with specified scenario, seed, and headless options."""
     global traffic_manager, scenario_config
@@ -51,8 +54,11 @@ def init_traffic_manager(
         enable_vsl=enable_vsl,
         enable_routing=enable_routing,
         vsl_signal_aware=vsl_signal_aware,
+        vsl_queue_aware=vsl_queue_aware,
+        vsl_glosa_style=vsl_glosa_style,
         vsl_min_speed=vsl_min_speed,
-        routing_threshold=routing_threshold
+        routing_threshold=routing_threshold,
+        port=port
     )
     return traffic_manager
 

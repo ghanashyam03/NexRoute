@@ -90,7 +90,19 @@ def parse_args(args=None):
         "--vsl-signal-aware",
         action="store_true",
         default=False,
-        help="Enable green-phase speed bypass guard for VSL"
+        help="Enable green-phase speed bypass guard (Guard A) for VSL"
+    )
+    parser.add_argument(
+        "--vsl-queue-aware",
+        action="store_true",
+        default=False,
+        help="Enable green-phase + queue-gated speed bypass guard (Guard B) for VSL"
+    )
+    parser.add_argument(
+        "--vsl-glosa-style",
+        action="store_true",
+        default=False,
+        help="Enable GLOSA-style continuous approach speed advisory guard for VSL"
     )
     parser.add_argument(
         "--vsl-min-speed",
@@ -103,6 +115,12 @@ def parse_args(args=None):
         type=float,
         default=0.65,
         help="Congestion index threshold (C_pred) for dynamic rerouting activation (default: 0.65)"
+    )
+    parser.add_argument(
+        "--max-depart-delay",
+        type=float,
+        default=None,
+        help="Optional max depart delay seconds for capacity-aware vehicle departure limiting"
     )
     return parser.parse_args(args)
 
@@ -123,9 +141,14 @@ def run_batch_mode(parsed_args):
             enable_vsl=parsed_args.enable_vsl,
             enable_routing=parsed_args.enable_routing,
             vsl_signal_aware=parsed_args.vsl_signal_aware,
+            vsl_queue_aware=getattr(parsed_args, 'vsl_queue_aware', False),
+            vsl_glosa_style=getattr(parsed_args, 'vsl_glosa_style', False),
             vsl_min_speed=parsed_args.vsl_min_speed,
             routing_threshold=parsed_args.routing_threshold
         )
+
+        if parsed_args.max_depart_delay is not None:
+            tm.sumo_config.setdefault('extra_cmd', []).extend(['--max-depart-delay', str(parsed_args.max_depart_delay)])
 
         if getattr(parsed_args, 'congestion_weights', None):
             raw_w = [float(x.strip()) for x in parsed_args.congestion_weights.split(",")]

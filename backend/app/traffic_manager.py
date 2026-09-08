@@ -45,8 +45,11 @@ class AdvancedTrafficManager:
         enable_vsl: Optional[bool] = None,
         enable_routing: Optional[bool] = None,
         vsl_signal_aware: bool = False,
+        vsl_queue_aware: bool = False,
+        vsl_glosa_style: bool = False,
         vsl_min_speed: float = 5.0,
-        routing_threshold: float = 0.65
+        routing_threshold: float = 0.65,
+        port: Optional[int] = None
     ): 
         if scenario_config is None:
             scenario_config = load_scenario(os.getenv('SCENARIO_NAME', 'default'))
@@ -55,7 +58,10 @@ class AdvancedTrafficManager:
         self.sumo_config = dict(scenario_config.sumo_config)
         self.seed = seed
         self.headless = headless
+        self.port = port
         self.vsl_signal_aware = vsl_signal_aware
+        self.vsl_queue_aware = vsl_queue_aware
+        self.vsl_glosa_style = vsl_glosa_style
         self.vsl_min_speed = vsl_min_speed
         self.ADAPTIVE_ROUTING_THRESHOLD = routing_threshold
 
@@ -812,8 +818,9 @@ class AdvancedTrafficManager:
                     target_speed = normal_speed * speed_factor
                     new_speed = max(min_floor, min(target_speed, normal_speed))
 
-                    # Exploratory signal-aware guard: if downstream TLS has active green phase, bypass speed reduction
+                    # Exploratory VSL Guards
                     if self.vsl_signal_aware:
+                        # Guard A: Green-phase speed bypass
                         try:
                             if edge and edge.getTLS():
                                 tls_id = edge.getTLS().getID()
@@ -822,6 +829,24 @@ class AdvancedTrafficManager:
                                     new_speed = normal_speed
                         except Exception:
                             pass
+                    elif getattr(self, 'vsl_queue_aware', False):
+                        # Guard B: Green-phase + Queue-gated speed bypass (>50% storage capacity)
+                        try:
+                            is_green = False
+                            if edge and edge.getTLS():
+                                tls_id = edge.getTLS().getID()
+                                state = traci.trafficlight.getRedYellowGreenState(tls_id)
+                                if 'G' in state or 'g' in state:
+                                    is_green = True
+                            q_len = metrics.queue_length if metrics and metrics.queue_length is not None else 0.0
+                            link_cap = (edge.getLength() / 7.5) * len(edge.getLanes()) if edge else 20.0
+                            if is_green or (q_len > 0.5 * link_cap):
+                                new_speed = normal_speed
+                        except Exception:
+                            pass
+                    elif getattr(self, 'vsl_glosa_style', False):
+                        # Phase 3: Continuous GLOSA-style approach speed advisory
+                        new_speed = self._calculate_glosa_approach_speed(edge_id, normal_speed, min_floor)
 
                     # Apply speed limit using TraCI
                     traci.edge.setMaxSpeed(edge_id, new_speed) 
@@ -849,6 +874,40 @@ class AdvancedTrafficManager:
         except Exception as e: 
             logger.error(f"Failed to apply speed optimization: {str(e)}")
  
+    def _calculate_glosa_approach_speed(self, edge_id: str, normal_speed: float, min_floor: float) -> float:
+        """
+        Phase 3: Continuous GLOSA-style approach speed calculation.
+        Given vehicle distance to upcoming signal, signal current phase and remaining time,
+        computes the approach speed that allows arrival at the stop-line during an active green phase.
+        """
+        try:
+            edge = self.net.getEdge(edge_id)
+            if not edge or not edge.getTLS():
+                return normal_speed
+
+            tls_id = edge.getTLS().getID()
+            state = traci.trafficlight.getRedYellowGreenState(tls_id)
+            next_switch = traci.trafficlight.getNextSwitch(tls_id)
+            current_time = traci.simulation.getTime()
+            time_remaining = max(1.0, next_switch - current_time)
+            edge_length = edge.getLength()
+
+            if 'G' in state or 'g' in state:
+                # Active green phase: calculate speed needed to reach stop-line before green expires
+                target_v = edge_length / time_remaining
+                # Smooth continuous advisory speed bounded by min_floor and normal free-flow speed
+                return max(min_floor, min(normal_speed, target_v))
+            elif 'r' in state or 'R' in state:
+                # Active red phase: decelerate smoothly to arrive as green begins
+                target_v = edge_length / (time_remaining + 2.0)
+                return max(min_floor, min(normal_speed, target_v))
+            else:
+                # Yellow clearance: speed floor
+                return min_floor
+        except Exception as e:
+            logger.debug(f"GLOSA calculation error for edge {edge_id}: {str(e)}")
+            return normal_speed
+
     def _harmonize_speeds(self, edge_id, target_speed, gap_weight): 
         """Harmonize speeds with improved safety and flow."""
         try: 
@@ -1700,12 +1759,17 @@ class AdvancedTrafficManager:
                 '--no-warnings', 'true',
                 '--start', 'true'  # Auto-start simulation in GUI
             ]
+            if 'extra_cmd' in self.sumo_config and self.sumo_config['extra_cmd']:
+                sumo_cmd.extend(self.sumo_config['extra_cmd'])
             if self.seed is not None:
                 sumo_cmd.extend(['--seed', str(self.seed)])
             else:
                 sumo_cmd.append('--random')
             
-            traci.start(sumo_cmd)
+            if getattr(self, 'port', None) is not None:
+                traci.start(sumo_cmd, port=self.port)
+            else:
+                traci.start(sumo_cmd)
             self.traci_started = True
             self._initialize_traffic_signals()
 
