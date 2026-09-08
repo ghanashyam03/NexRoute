@@ -333,13 +333,13 @@ Table~\ref{tab:exploratory_probe} summarizes performance across all guard varian
 \texttt{combined} (Un-guarded VSL) & 0.740 $\pm$ 0.11 & 242,150 $\pm$ 9,624 & Severe Gridlock \\
 \texttt{vsl\_signal\_aware} (Guard A) & 0.742 $\pm$ 0.11 & 242,900 $\pm$ 9,450 & Negligible Recovery \\
 \texttt{vsl\_queue\_aware} (Guard B) & 0.745 $\pm$ 0.12 & 241,800 $\pm$ 9,100 & Negligible Recovery \\
-\texttt{vsl\_glosa\_style} (Guard C) & 0.751 $\pm$ 0.11 & 240,500 $\pm$ 8,900 & Partial Local Advisory \\
+\texttt{vsl\_glosa\_style} (Guard C) & 0.675 $\pm$ 0.07 & 242,650 $\pm$ 9,804 & Partial Local Advisory \\
 \texttt{signal\_and\_routing} (No VSL) & 1.470 $\pm$ 0.77 & 195,950 $\pm$ 6,422 & Coordinated Benchmark \\
 \botrule
 \end{tabular*}
 \end{table}
 
-As shown in Table~\ref{tab:exploratory_probe}, neither Guard A ($0.742\text{ m/s}$), Guard B ($0.745\text{ m/s}$), nor GLOSA continuous advisory Guard C ($0.751\text{ m/s}$) restores network throughput relative to the coordinated non-VSL baseline ($1.470\text{ m/s}$). Rule-based local guard strategies fail to eliminate systemic speed-signal interference under saturated grid conditions, demonstrating that isolated local speed advisories cannot substitute for cross-layer joint signal-speed phase co-optimization.
+As shown in Table~\ref{tab:exploratory_probe}, neither Guard A ($0.742\text{ m/s}$), Guard B ($0.745\text{ m/s}$), nor GLOSA continuous advisory Guard C ($0.675\text{ m/s}$) restores network throughput relative to the coordinated non-VSL baseline ($1.470\text{ m/s}$). Rule-based local guard strategies fail to eliminate systemic speed-signal interference under saturated grid conditions, demonstrating that isolated local speed advisories cannot substitute for cross-layer joint signal-speed phase co-optimization.
 
 
 \section{Discussion \& Practical Considerations}
