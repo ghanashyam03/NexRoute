@@ -157,7 +157,7 @@ Threshold Sensitivity & 2 Topologies $\times$ Thresholds $\times N=9.0-10.0$ see
 \end{tabular*}
 \end{table}
 
-As detailed in Table~\ref{tab:run_accounting}, every component row derives transparently from the experimental design and sums exactly to $530$ target runs ($529$ clean completed database entries).
+As detailed in Table~\ref{tab:run_accounting}, every component row derives transparently from the experimental design and sums exactly to $530$ target runs ($530$ clean completed database entries in the capacity-aware master dataset; note that an earlier un-capped pre-correction run for \texttt{grid\_3\_light} \texttt{signal\_and\_vsl} seed 4 had failed due to a TraCI manager keyword argument initialization error \texttt{TypeError: AdvancedTrafficManager.\_\_init\_\_() got an unexpected keyword argument 'vsl\_signal\_aware'} before being fully re-executed).
 
 \subsection{Teleportation-Disabled Methodological Defense}
 To ensure that measured travel times reflect true physical network capacity without artificial vehicle removal, SUMO's automatic vehicle teleportation (\texttt{time-to-teleport = 300s}) was intentionally set to $-1$ (disabled). Automatic teleportation deletes halted vehicles from the simulation after 300 seconds, which artificially distorts travel time metrics and masks queue spillback dynamics. To confirm that the resulting $0\%$ trip completion rate was driven by genuine physical capacity collapse rather than SUMO junction-logic modeling errors, we manually inspected 50 gridlocked vehicle trajectories across 10 random seeds. We verified that all vehicle halts were caused by physical, geometric queue spillbacks from downstream signalized stop bars, rather than TraCI priority or yield-logic deadlocks.
