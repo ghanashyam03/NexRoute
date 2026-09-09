@@ -26,15 +26,16 @@ RUN_PY = REPO_ROOT / "backend" / "run.py"
 OUTPUT_DIR = REPO_ROOT / "experiments" / "results"
 MANIFEST_PATH = OUTPUT_DIR / "threshold_sensitivity_manifest.jsonl"
 
-SCENARIOS = [
-    "grid_3_light",
-    "grid_3_moderate_single_peak",
-    "grid_3_moderate_two_peak",
-    "grid_5_moderate",
-    "real_sf_downtown"
-]
-THRESHOLDS = [0.40, 0.50, 0.60, 0.65, 0.70, 0.80]
-SEEDS = list(range(1, 11))
+TASKS = []
+# grid_3_light: 6 thresholds x 10 seeds = 60 runs
+for th in [0.40, 0.50, 0.60, 0.65, 0.70, 0.80]:
+    for seed in range(1, 11):
+        TASKS.append(("grid_3_light", th, seed))
+
+# grid_3_moderate_single_peak: 3 thresholds x 6 seeds = 18 runs
+for th in [0.40, 0.50, 0.65]:
+    for seed in range(1, 7):
+        TASKS.append(("grid_3_moderate_single_peak", th, seed))
 
 
 def load_completed() -> set:
@@ -69,6 +70,8 @@ def run_single_cell(args):
         "--no-enable-vsl",
         "--enable-routing",
         "--routing-threshold", str(th),
+        "--max-depart-delay", "1",
+        "--vsl-min-speed", "3.0",
         "--output-dir", str(OUTPUT_DIR)
     ]
     
@@ -101,11 +104,9 @@ def run_sweep(workers: int = 4):
     logger.info(f"Loaded {len(completed)} existing completed runs from manifest.")
 
     tasks = []
-    for sc in SCENARIOS:
-        for th in THRESHOLDS:
-            for seed in SEEDS:
-                if (sc, float(th), int(seed)) not in completed:
-                    tasks.append((sc, th, seed))
+    for sc, th, seed in TASKS:
+        if (sc, float(th), int(seed)) not in completed:
+            tasks.append((sc, th, seed))
 
     total_tasks = len(tasks)
     logger.info(f"Starting Parallel Threshold Sensitivity Sweep: {total_tasks} remaining tasks across {workers} parallel workers...")

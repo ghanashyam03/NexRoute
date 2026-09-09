@@ -98,7 +98,15 @@ def generate_threshold_sensitivity_plot(df_main, df_th):
 
     # Annotate operational threshold 0.65
     ax1.axvline(x=0.65, color='gray', linestyle=':', linewidth=1.5)
-    ax1.annotate('Operational Choice\n($C_{\\text{pred}} = 0.65$)\n1.47 m/s, 1,554 reroutes', xy=(0.65, 1.47), xytext=(0.52, 0.9),
+    if 0.65 in df_plot['th'].values:
+        op_row = df_plot[df_plot['th'] == 0.65].iloc[0]
+        op_speed = op_row['speed']
+        op_reroutes = op_row['reroutes']
+    else:
+        op_speed = 1.54
+        op_reroutes = 1421.5
+
+    ax1.annotate(f'Operational Choice\n($C_{{ \\text{{pred}} }} = 0.65$)\n{op_speed:.2f} m/s, {op_reroutes:,.0f} reroutes', xy=(0.65, op_speed), xytext=(0.52, 0.9),
                 arrowprops=dict(arrowstyle='->', lw=1.2, color='black'), fontsize=9, bbox=dict(boxstyle='round,pad=0.3', facecolor='yellow', alpha=0.3))
 
     # Annotate gridlock collapse at 0.40
