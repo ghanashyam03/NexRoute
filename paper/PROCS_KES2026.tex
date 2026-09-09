@@ -347,8 +347,8 @@ As shown in Table~\ref{tab:exploratory_probe}, neither Guard A ($0.709\text{ m/s
 Our findings highlight important systems-level lessons for smart city traffic management:
 \begin{enumerate}
     \item \textbf{Incompatible Control Layer Constraints}: A control action that is individually reasonable (reducing link approach speeds to smooth arrival rates) becomes systemically harmful when evaluated without regard to another control layer's temporal constraints (signal green clearance intervals).
-    \item \textbf{Transferring Freeway VSL to Urban Grids}: Freeway speed harmonization algorithms cannot be deployed on signalized urban networks without explicit joint signal-speed phase co-optimization.
-    \item \textbf{Rerouting Trade-offs}: While \texttt{signal\_and\_routing} achieved $1.54\text{ m/s}$ (compared to $1.76\text{ m/s}$ for \texttt{signal\_only}), it executed $1,544$ dynamic reroutes. Municipalities must weigh dynamic routing against navigation latency and driver compliance rates.
+    \item \textbf{Transferring Freeway VSL to Urban Grids}: Uncoordinated freeway speed harmonization policies (such as the occupancy-gated VSL logic tested here) risk severe capacity degradation when deployed on signalized urban grids without explicit joint signal-speed phase co-optimization under saturated peak demand.
+    \item \textbf{Rerouting Trade-offs}: While \texttt{signal\_and\_routing} achieved $1.54\text{ m/s}$ (compared to $1.76\text{ m/s}$ for \texttt{signal\_only}), it executed $1,544.0$ dynamic reroutes. Municipalities must weigh dynamic routing against navigation latency and driver compliance rates.
 \end{enumerate}
 
 
