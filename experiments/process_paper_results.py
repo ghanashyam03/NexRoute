@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO_ROOT / "experiments" / "results"
-PAPER_FIG_DIR = Path(r"C:\Users\ghana\OneDrive\Desktop\NexRoute_Paper\figures")
+PAPER_FIG_DIR = REPO_ROOT / "paper" / "figures"
 
 PARQUET_PATH = RESULTS_DIR / "aggregated_results.parquet"
 VSL_MANIFEST = RESULTS_DIR / "vsl_harmonization_manifest.jsonl"

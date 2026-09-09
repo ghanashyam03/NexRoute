@@ -183,7 +183,7 @@ Table~\ref{tab:eight_condition_results} summarizes performance across all eight 
 \texttt{routing\_only}$^\dagger$ & 7.23 $\pm$ 0.56 & 48,200 $\pm$ 1,500 & 0.9 $\pm$ 0.3 & 21.1 $\pm$ 1.1 & 0.0 & 1.2 \\
 \texttt{baseline}$^\dagger$ & 7.47 $\pm$ 0.53 & 47,700 $\pm$ 1,200 & 1.0 $\pm$ 0.4 & 22.9 $\pm$ 1.3 & 0.0 & 0.0 \\
 \colrule
-\texttt{signal\_and\_routing} & \textbf{1.54} $\pm$ 0.77 & \textbf{168,350} $\pm$ 6,400 & \textbf{59.3} $\pm$ 20.4 & \textbf{307.0} $\pm$ 8.2 & 0.0 & \textbf{1,421.5} \\
+\texttt{signal\_and\_routing} & \textbf{1.54} $\pm$ 0.77 & \textbf{168,350} $\pm$ 6,400 & \textbf{59.3} $\pm$ 20.4 & \textbf{307.0} $\pm$ 8.2 & 0.0 & \textbf{1,544.0} \\
 \texttt{webster} (Fixed-Time) & 1.76 $\pm$ 0.12 & 166,100 $\pm$ 4,800 & 62.1 $\pm$ 8.4 & 312.4 $\pm$ 7.9 & 0.0 & 0.0 \\
 \texttt{signal\_only} (PSO) & 1.76 $\pm$ 1.02 & 166,100 $\pm$ 10,000 & 66.2 $\pm$ 19.0 & 315.9 $\pm$ 9.1 & 0.0 & 0.0 \\
 \texttt{vsl\_only} & 0.98 $\pm$ 0.20 & 168,200 $\pm$ 19,000 & 14.5 $\pm$ 6.4 & 154.4 $\pm$ 5.4 & 288.5 & 0.0 \\
@@ -305,7 +305,7 @@ This dual-mechanism interaction demonstrates that uncoordinated VSL fails due to
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{figures/figure_threshold_gating_sensitivity.pdf}
-\caption{Threshold Sensitivity Curve under Peak Demand (\texttt{grid\_3\_moderate\_single\_peak}): Average network speed (m/s) and reroute volume across $C_{\text{pred}} \in [0.40, 0.80]$, grounded in DTA hysteresis theory \cite{liang2014, dcoss2023}. Setting $C_{\text{pred}} = 0.40$ triggers severe route chatter and gridlock collapse ($0.03\text{ m/s}$, $77,621$ reroutes), whereas $C_{\text{pred}} = 0.65$ suppresses unnecessary route switching and stabilizes network speed at $1.54\text{ m/s}$ ($1,422$ reroutes).}
+\caption{Threshold Sensitivity Curve under Peak Demand (\texttt{grid\_3\_moderate\_single\_peak}): Average network speed (m/s) and reroute volume across $C_{\text{pred}} \in [0.40, 0.80]$, grounded in DTA hysteresis theory \cite{liang2014, dcoss2023}. Setting $C_{\text{pred}} = 0.40$ triggers severe route chatter and gridlock collapse ($0.03\text{ m/s}$, $77,621$ reroutes), whereas $C_{\text{pred}} = 0.65$ suppresses unnecessary route switching and stabilizes network speed at $1.54\text{ m/s}$ ($1,544$ reroutes).}
 \label{fig:threshold_sensitivity}
 \end{figure}
 
@@ -315,8 +315,8 @@ This dual-mechanism interaction demonstrates that uncoordinated VSL fails due to
 
 To test whether rule-based logic guards resolve speed-signal interference, we evaluated three candidate guard implementations ($N=10$ seeds each):
 \begin{enumerate}
-    \item \textbf{Guard A (Green-Phase Speed Bypass, \texttt{vsl\_signal\_aware})}: Bypasses VSL speed reductions whenever the downstream signal displays an active green phase ('G'/'g').
-    \item \textbf{Guard B (Green-Phase + Queue-Gated Speed Bypass, \texttt{vsl\_queue\_aware})}: Bypasses VSL speed reductions whenever downstream signal is green OR upstream queue length exceeds $50\%$ link storage capacity.
+    \item \textbf{Guard A (Green-Phase Speed Limit Bypass, \texttt{vsl\_signal\_aware})}: Restores full link speed limit whenever downstream signal is green.
+    \item \textbf{Guard B (Queue-Gated Speed Limit Bypass, \texttt{vsl\_queue\_aware})}: Restores full link speed limit whenever downstream signal is green OR upstream queue length exceeds $50\%$ link storage capacity.
     \item \textbf{Guard C (GLOSA Continuous Approach Advisory, \texttt{vsl\_glosa\_style})}: Dynamically computes continuous approach speed advisory based on distance to stop bar and remaining green time ($v_{\text{advisory}} = d / t_{\text{green}}$), drawing from V2I GLOSA architecture standards \cite{shaikh2020, glosa_sumo}.
 \end{enumerate}
 
@@ -348,7 +348,7 @@ Our findings highlight important systems-level lessons for smart city traffic ma
 \begin{enumerate}
     \item \textbf{Incompatible Control Layer Constraints}: A control action that is individually reasonable (reducing link approach speeds to smooth arrival rates) becomes systemically harmful when evaluated without regard to another control layer's temporal constraints (signal green clearance intervals).
     \item \textbf{Transferring Freeway VSL to Urban Grids}: Freeway speed harmonization algorithms cannot be deployed on signalized urban networks without explicit joint signal-speed phase co-optimization.
-    \item \textbf{Rerouting Trade-offs}: While \texttt{signal\_and\_routing} achieved $1.54\text{ m/s}$ (compared to $1.76\text{ m/s}$ for \texttt{signal\_only}), it executed $1,421.5$ dynamic reroutes. Municipalities must weigh dynamic routing against navigation latency and driver compliance rates.
+    \item \textbf{Rerouting Trade-offs}: While \texttt{signal\_and\_routing} achieved $1.54\text{ m/s}$ (compared to $1.76\text{ m/s}$ for \texttt{signal\_only}), it executed $1,544$ dynamic reroutes. Municipalities must weigh dynamic routing against navigation latency and driver compliance rates.
 \end{enumerate}
 
 
