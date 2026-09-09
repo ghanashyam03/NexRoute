@@ -219,7 +219,7 @@ As shown in Table~\ref{tab:eight_condition_results}, Figure~\ref{fig:boxplot_spe
 \end{enumerate}
 
 \subsection{Illustrative Real-World Case Study (San Francisco Downtown Extract)}
-To evaluate whether subsystem interference replicates on complex real-world network geometry, we conducted an illustrative single-run case study on the \texttt{real\_sf_downtown} network extract across all 6 key operational conditions ($N=1$ seed group, 6 total runs). Table~\ref{tab:sf_case_study} summarizes the empirical performance.
+To evaluate whether subsystem interference is directionally observed on complex real-world network geometry, we conducted an illustrative single-run case study on the \texttt{real\_sf_downtown} network extract across all 6 key operational conditions ($N=1$ seed group, 6 total runs). Table~\ref{tab:sf_case_study} summarizes the empirical performance.
 
 \begin{table}[htbp]
 \caption{Illustrative Real-World Case Study Performance Across All 6 Conditions (\texttt{real\_sf\_downtown}, $N=1$ Seed Group)}
@@ -317,7 +317,7 @@ To test whether rule-based logic guards resolve speed-signal interference, we ev
 \begin{enumerate}
     \item \textbf{Guard A (Green-Phase Speed Limit Bypass, \texttt{vsl\_signal\_aware})}: Restores full link speed limit whenever downstream signal is green.
     \item \textbf{Guard B (Queue-Gated Speed Limit Bypass, \texttt{vsl\_queue\_aware})}: Restores full link speed limit whenever downstream signal is green OR upstream queue length exceeds $50\%$ link storage capacity.
-    \item \textbf{Guard C (GLOSA Continuous Approach Advisory, \texttt{vsl\_glosa\_style})}: Dynamically computes continuous approach speed advisory based on distance to stop bar and remaining green time ($v_{\text{advisory}} = d / t_{\text{green}}$), drawing from V2I GLOSA architecture standards \cite{shaikh2020, glosa_sumo}.
+    \item \textbf{Guard C (GLOSA-Inspired Continuous Approach Advisory, \texttt{vsl\_glosa\_style})}: Dynamically computes a simplified approach speed advisory based on distance to stop bar and remaining green time ($v_{\text{advisory}} = d / t_{\text{green}}$), drawing inspiration from V2I GLOSA architecture principles \cite{shaikh2020, glosa_sumo}. Note that \texttt{vsl\_glosa\_style} is a simplified, slow-down-only advisory heuristic, distinct from SUMO's full bidirectional GLOSA device (which can also recommend speed acceleration and incorporates richer signal phase state).
 \end{enumerate}
 
 Table~\ref{tab:exploratory_probe} summarizes performance across all guard variants on \texttt{grid\_3\_moderate\_single\_peak} ($N=10$ seeds).
