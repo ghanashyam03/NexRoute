@@ -41,3 +41,24 @@ To confirm that the pooled result ($n = 40$, $60.9\%$ speed drop, $p = 1.88 \tim
 1. **Unanimous Directional Consistency**: Across all 4 grid topologies, `combined` induces a statistically significant speed collapse ranging from $-55.0\%$ to $-68.3\%$ relative to `signal_and_routing`.
 2. **Large Effect Sizes Across All Topologies**: Effect sizes remain consistently large to extremely large across all topologies individually ($d = 1.08$ to $1.74$).
 3. **Conclusion**: The pooled statistical result is NOT driven by an outlier topology; the signal-VSL subsystem interference is a fundamental physical property across all tested grid networks.
+
+---
+
+## 3. Code-Level Congestion Index Normalization Audit (Phase 6)
+
+### Source Code Location:
+`backend/app/traffic_manager.py`, method `_predict_congestion(self, edge_id: str)` (lines 387–388).
+
+### Audit Determination:
+- **Status**: **NORMALIZED**
+- **Implementation Code**:
+  ```python
+  max_density = 140  # vehicles per km per lane
+  density_factor = min(1.0, current_density / (max_density * len(edge.getLanes())))
+  ```
+- **Normalization Formula**:
+  $$\rho_{\text{norm}} = \min\left(1.0, \frac{\rho(e, t)}{K_{\text{jam}} \cdot N_{\text{lanes}}}\right)$$
+  where $K_{\text{jam}} = 140 \text{ vehicles/km/lane}$.
+
+- **Finding**: The edge density term $\rho(e, t)$ is explicitly normalized to $[0, 1]$ before being combined with $Q/K_e$ and $(1 - \bar{v}/v_{\text{max}})$. There is no raw-unit mismatch bug. The paper text for Equation (3) has been updated to cite this explicit normalization constant $K_{\text{jam}} = 140 \text{ vehicles/km/lane}$.
+

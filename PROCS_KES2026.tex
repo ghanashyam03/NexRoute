@@ -98,7 +98,7 @@ NexRoute integrates three distinct control components orchestrated by an \texttt
     \begin{equation}
     C_{\text{pred}}(e, t + \Delta t) = w_1 \cdot \rho(e, t) + w_2 \cdot \frac{Q(e, t)}{K_e} + w_3 \cdot \left(1 - \frac{\bar{v}(e, t)}{v_{\text{max}}}\right)
     \end{equation}
-    where $\rho(e, t)$ is edge vehicle density, $Q(e, t)$ is halting queue length, $K_e$ is physical lane vehicle capacity, $\bar{v}(e, t)$ is mean link speed, and weights are $w_1 = 0.4, w_2 = 0.4, w_3 = 0.2$. Dynamic rerouting is triggered only when:
+    where $\rho(e, t)$ is normalized edge vehicle density ($\rho_{\text{norm}} = \min(1.0, \rho / (K_{\text{jam}} \cdot N_{\text{lanes}}))$ with jam density $K_{\text{jam}} = 140\text{ vehicles/km/lane}$), $Q(e, t)$ is halting queue length, $K_e$ is physical lane vehicle capacity, $\bar{v}(e, t)$ is mean link speed, and weights are $w_1 = 0.4, w_2 = 0.4, w_3 = 0.2$. Dynamic rerouting is triggered only when:
     \begin{equation}
     C_{\text{pred}} > 0.65
     \end{equation}
