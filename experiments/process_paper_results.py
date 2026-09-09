@@ -98,10 +98,9 @@ def generate_threshold_sensitivity_plot(df_main, df_th):
 
     # Annotate operational threshold 0.65
     ax1.axvline(x=0.65, color='gray', linestyle=':', linewidth=1.5)
-    if 0.65 in df_plot['th'].values:
-        op_row = df_plot[df_plot['th'] == 0.65].iloc[0]
-        op_speed = op_row['speed']
-        op_reroutes = op_row['reroutes']
+    if not c_65.empty:
+        op_speed = c_65['avg_speed'].mean()
+        op_reroutes = c_65['routing_reroutes'].mean()
     else:
         op_speed = 1.54
         op_reroutes = 1421.5
@@ -110,7 +109,15 @@ def generate_threshold_sensitivity_plot(df_main, df_th):
                 arrowprops=dict(arrowstyle='->', lw=1.2, color='black'), fontsize=9, bbox=dict(boxstyle='round,pad=0.3', facecolor='yellow', alpha=0.3))
 
     # Annotate gridlock collapse at 0.40
-    ax1.annotate('Route Chatter & Gridlock Collapse\n($C_{\\text{pred}} = 0.40$)\n0.006 m/s, 74,433 reroutes', xy=(0.40, 0.01), xytext=(0.42, 0.35),
+    if not sub_th.empty and 0.40 in sub_th['routing_threshold'].values:
+        c_40 = sub_th[sub_th['routing_threshold'] == 0.40]
+        c40_speed = c_40['avg_speed'].mean()
+        c40_reroutes = c_40['routing_reroutes'].mean()
+    else:
+        c40_speed = 0.03
+        c40_reroutes = 77621
+
+    ax1.annotate(f'Route Chatter & Gridlock Collapse\n($C_{{ \\text{{pred}} }} = 0.40$)\n{c40_speed:.3f} m/s, {c40_reroutes:,.0f} reroutes', xy=(0.40, c40_speed), xytext=(0.42, 0.35),
                 arrowprops=dict(arrowstyle='->', lw=1.2, color='red'), fontsize=9, bbox=dict(boxstyle='round,pad=0.3', facecolor='pink', alpha=0.3))
 
     plt.title('Threshold Sensitivity Analysis (grid_3_moderate_single_peak)', fontsize=11, fontweight='bold', pad=12)

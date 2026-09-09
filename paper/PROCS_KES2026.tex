@@ -305,7 +305,7 @@ This dual-mechanism interaction demonstrates that uncoordinated VSL fails due to
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{figures/figure_threshold_gating_sensitivity.pdf}
-\caption{Threshold Sensitivity Curve under Peak Demand (\texttt{grid\_3\_moderate\_single\_peak}): Average network speed (m/s) and reroute volume across $C_{\text{pred}} \in [0.40, 0.80]$, grounded in DTA hysteresis theory \cite{liang2014, dcoss2023}. Setting $C_{\text{pred}} = 0.40$ triggers severe route chatter and gridlock collapse ($0.03\text{ m/s}$, $77,621$ reroutes), whereas setting $C_{\text{pred}} = 0.65$ suppresses unnecessary route switching.}
+\caption{Threshold Sensitivity Curve under Peak Demand (\texttt{grid\_3\_moderate\_single\_peak}): Average network speed (m/s) and reroute volume across $C_{\text{pred}} \in [0.40, 0.80]$, grounded in DTA hysteresis theory \cite{liang2014, dcoss2023}. Setting $C_{\text{pred}} = 0.40$ triggers severe route chatter and gridlock collapse ($0.03\text{ m/s}$, $77,621$ reroutes), whereas $C_{\text{pred}} = 0.65$ suppresses unnecessary route switching and stabilizes network speed at $1.54\text{ m/s}$ ($1,422$ reroutes).}
 \label{fig:threshold_sensitivity}
 \end{figure}
 
