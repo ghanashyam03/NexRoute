@@ -15,7 +15,7 @@ The primary scientific objective of NexRoute is to evaluate the isolated and syn
 
 ## 2. Experimental Conditions (Ablation Matrix)
 
-To systematically decompose performance contributions, NexRoute defines a 5-condition ablation matrix. As implemented in [`experiments/run_ablation_sweep.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/experiments/run_ablation_sweep.py), each cell invokes the headless batch simulation runner ([`backend/run.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/run.py)) with exact command-line flag configurations:
+To systematically decompose performance contributions, NexRoute defines a 5-condition ablation matrix. As implemented in [`experiments/run_ablation_sweep.py`](experiments/run_ablation_sweep.py), each cell invokes the headless batch simulation runner ([`backend/run.py`](backend/run.py)) with exact command-line flag configurations:
 
 | Condition Name | Subsystem Flags (`--enable-*`) | Signal Strategy (`--signal-strategy`) | Routing Strategy (`--routing-strategy`) | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -57,38 +57,38 @@ ABLATION_CONDITIONS = {
 
 ## 3. Scenario Topology & Demand Profiles
 
-NexRoute evaluates scenarios under [`backend/scenarios/`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/scenarios/), supporting synthetic grid networks and real-world OpenStreetMap (OSM) extractions.
+NexRoute evaluates scenarios under [`backend/scenarios/`](backend/scenarios/), supporting synthetic grid networks and real-world OpenStreetMap (OSM) extractions.
 
 ### Scenario Categorization & Parameters
 
 1. **Synthetic Grid Topologies**:
-   - Generated via [`backend/scenario_tools/generate_grid_scenario.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/scenario_tools/generate_grid_scenario.py) using SUMO `netgenerate`.
+   - Generated via [`backend/scenario_tools/generate_grid_scenario.py`](backend/scenario_tools/generate_grid_scenario.py) using SUMO `netgenerate`.
    - Grid sizes: $3 \times 3$ and $5 \times 5$ intersection topologies ($200\text{m}$ edge length, 2 lanes per direction).
    - Demand levels: `light` ($0.2\text{ veh/s}$ generation rate), `moderate` ($0.5\text{ veh/s}$), and `heavy` ($0.8\text{ veh/s}$).
 
 2. **Multi-Level Demand Shapes**:
-   - Implemented via [`backend/scenario_tools/demand_shapes.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/scenario_tools/demand_shapes.py).
+   - Implemented via [`backend/scenario_tools/demand_shapes.py`](backend/scenario_tools/demand_shapes.py).
    - `flat`: Constant flow rate across full simulation duration.
    - `single_peak`: Gaussian peak flow (center at $t=1800\text{s}$, peak multiplier $2.5\times$).
    - `two_peak`: Bimodal morning/evening peak shape (peaks at $t=1200\text{s}$ and $t=2700\text{s}$, peak multiplier $2.2\times$).
 
 3. **Real-World OpenStreetMap Topologies**:
-   - Pipeline [`backend/scenario_tools/import_osm_scenario.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/scenario_tools/import_osm_scenario.py) converts raw OSM `.osm` files via `netconvert`.
+   - Pipeline [`backend/scenario_tools/import_osm_scenario.py`](backend/scenario_tools/import_osm_scenario.py) converts raw OSM `.osm` files via `netconvert`.
    - Built-in scenarios: `real_sf_downtown` (San Francisco downtown corridor) and `user_custom_osm`.
 
 ---
 
 ## 4. Sample Size & Seed Alignment Protocol
 
-- **Seed Alignment**: All 5 experimental conditions within a scenario share an identical sequence of random seeds ($1, 2, \dots, N$). Global seeding ([`backend/app/seeding.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/app/seeding.py)) controls Python `random`, NumPy `np.random`, and SUMO simulation vehicle generation.
+- **Seed Alignment**: All 5 experimental conditions within a scenario share an identical sequence of random seeds ($1, 2, \dots, N$). Global seeding ([`backend/app/seeding.py`](backend/app/seeding.py)) controls Python `random`, NumPy `np.random`, and SUMO simulation vehicle generation.
 - **Rationale**: Seed alignment produces paired observations under identical stochastic vehicle departure schedules, eliminating arrival order variance between conditions and dramatically increasing statistical power.
-- **Minimum Seed Threshold**: Set to `--min-seeds-per-cell 5` in [`experiments/aggregate_results.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/experiments/aggregate_results.py) and `--min-pairs 5` in [`experiments/analyze_results.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/experiments/analyze_results.py).
+- **Minimum Seed Threshold**: Set to `--min-seeds-per-cell 5` in [`experiments/aggregate_results.py`](experiments/aggregate_results.py) and `--min-pairs 5` in [`experiments/analyze_results.py`](experiments/analyze_results.py).
 
 ---
 
 ## 5. Statistical Analysis Methodology
 
-As implemented in [`experiments/analyze_results.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/experiments/analyze_results.py), every non-baseline condition is rigorously compared against `baseline` and against isolated components:
+As implemented in [`experiments/analyze_results.py`](experiments/analyze_results.py), every non-baseline condition is rigorously compared against `baseline` and against isolated components:
 
 1. **Parametric Test**: Seed-aligned paired Student's $t$-test evaluating $H_0: \mu_{\text{diff}} = 0$.
 2. **Non-Parametric Test**: Seed-aligned Wilcoxon signed-rank test cross-checking normality assumptions.
@@ -104,7 +104,7 @@ As implemented in [`experiments/analyze_results.py`](file:///c:/Users/ghana/OneD
 ## 6. Known Limitations & Testing Gaps
 
 1. **Simulation-Only Environment**: All findings are derived from SUMO microscopic traffic simulation runs; physical real-world urban deployment validation has not been performed.
-2. **Heuristic PSO Coefficients**: The Particle Swarm Optimizer hyperparameters ($w=0.7, c1=1.5, c2=1.5$) and routing objective weights in [`backend/app/optimizer.py`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/app/optimizer.py) are hand-tuned heuristic values rather than empirical parameters estimated from field data.
-3. **Congestion Prediction Weight Verification**: Empirical source-code auditing of `_predict_congestion` ([`backend/app/traffic_manager.py:L383-L389`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/backend/app/traffic_manager.py#L383)) verified that linear prediction factor weights ($0.25 + 0.20 + 0.15 + 0.15 + 0.10 + 0.10 + 0.05$) sum to **exactly 1.00**, confirming mathematical model integrity.
+2. **Heuristic PSO Coefficients**: The Particle Swarm Optimizer hyperparameters ($w=0.7, c1=1.5, c2=1.5$) and routing objective weights in [`backend/app/optimizer.py`](backend/app/optimizer.py) are hand-tuned heuristic values rather than empirical parameters estimated from field data.
+3. **Congestion Prediction Weight Verification**: Empirical source-code auditing of `_predict_congestion` ([`backend/app/traffic_manager.py:L383-L389`](backend/app/traffic_manager.py#L383)) verified that linear prediction factor weights ($0.25 + 0.20 + 0.15 + 0.15 + 0.10 + 0.10 + 0.05$) sum to **exactly 1.00**, confirming mathematical model integrity.
 4. **Asymmetric Bootstrap Errorbar Artifacts**: When running sweeps on small seed counts ($n < 5$) or short durations, bootstrap resample standard error estimation may produce asymmetric confidence intervals where Cohen's $d$ lies slightly outside $[CI_{\text{lower}}, CI_{\text{upper}}]$, causing visualization tools to flag errorbar bounds.
-5. **TraCI Live State Coupling Gaps**: As documented in [`TODO_TESTING_GAPS.md`](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/TODO_TESTING_GAPS.md), methods `_update_vehicle_states`, `_apply_signal_optimization`, and `_apply_vsl_optimization` require active SUMO TraCI API connections and are not isolated behind mock interfaces.
+5. **TraCI Live State Coupling Gaps**: As documented in [`TODO_TESTING_GAPS.md`](TODO_TESTING_GAPS.md), methods `_update_vehicle_states`, `_apply_signal_optimization`, and `_apply_vsl_optimization` require active SUMO TraCI API connections and are not isolated behind mock interfaces.

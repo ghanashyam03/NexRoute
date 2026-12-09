@@ -2,7 +2,7 @@
 
 NexRoute is a simulation-in-the-loop Traffic Optimization and Route Management platform built on Python, SUMO (Simulation of Urban MObility), NetworkX graph algorithms, and Particle Swarm Optimization (PSO). It simulates urban road networks, dynamically optimizes traffic signal timings, regulates variable speed limits (VSL), and calculates adaptive vehicle routes to mitigate urban congestion.
 
-> 📖 **Research Methodology & Experimental Design**: For a detailed specification of the research questions, 5-condition ablation matrix, scenario set, statistical hypothesis testing (paired $t$-tests, Wilcoxon, Cohen's $d$, bootstrap 95% CIs, Benjamini-Hochberg FDR), and known limitations, refer to [**`METHODOLOGY.md`**](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/METHODOLOGY.md).
+> 📖 **Research Methodology & Experimental Design**: For a detailed specification of the research questions, 5-condition ablation matrix, scenario set, statistical hypothesis testing (paired $t$-tests, Wilcoxon, Cohen's $d$, bootstrap 95% CIs, Benjamini-Hochberg FDR), and known limitations, refer to [**`METHODOLOGY.md`**](METHODOLOGY.md).
 
 ---
 
@@ -66,7 +66,7 @@ docker compose run sweep
 docker compose run analysis
 ```
 
-For detailed container packaging documentation, see [**`DOCKER.md`**](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/DOCKER.md).
+For detailed container packaging documentation, see [**`DOCKER.md`**](DOCKER.md).
 
 ---
 
@@ -203,4 +203,4 @@ python backend/run.py --mode batch --scenario grid_3_light --seed 42 --no-enable
 
 ## 📜 Citation
 
-If you use NexRoute in your research, please cite this repository using the metadata in [**`CITATION.cff`**](file:///c:/Users/ghana/OneDrive/Desktop/NexRoute/CITATION.cff).
+If you use NexRoute in your research, please cite this repository using the metadata in [**`CITATION.cff`**](CITATION.cff).
